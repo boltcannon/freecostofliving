@@ -31,6 +31,7 @@ const allJsonLd = canonicalPath === '/' ? [websiteJsonLd, organizationJsonLd, ..
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     <title>{fullTitle}</title>
@@ -46,6 +47,15 @@ const allJsonLd = canonicalPath === '/' ? [websiteJsonLd, organizationJsonLd, ..
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={absoluteUrl('/favicon.svg')} />
+    <script is:inline>
+      (() => {
+        const storedTheme = window.localStorage.getItem('theme');
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const theme = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : systemTheme;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
     {allJsonLd.map((item) => <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />)}
   </head>
   <body>

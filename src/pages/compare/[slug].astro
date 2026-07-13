@@ -49,7 +49,7 @@ const insight = buildComparisonSummary(from, to);
       <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div class="space-y-5">
           <p class="pill">Comparison page</p>
-          <h1 class="text-5xl font-semibold sm:text-6xl">{from.name} vs {to.name}</h1>
+          <h1 class="page-title">{from.name} vs {to.name}</h1>
           <p class="max-w-3xl text-lg">
             {comparison.summary} In this MVP model, {to.name} is about {insight.percentage.toFixed(0)}% {insight.direction} than {from.name} for a moderate single-person setup.
           </p>
@@ -100,7 +100,7 @@ const insight = buildComparisonSummary(from, to);
     </div>
   </section>
 
-  <section class="section-gap bg-white">
+  <section class="section-gap bg-[var(--color-surface)]">
     <div class="shell">
       <SectionTitle
         eyebrow="What changes"

@@ -52,7 +52,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
             <span class="pill">{city.stateOrRegion}</span>
             <span class="pill">Updated {city.updatedAt}</span>
           </div>
-          <h1 class="text-5xl font-semibold sm:text-6xl">Cost of Living in {city.name}</h1>
+          <h1 class="page-title">Cost of Living in {city.name}</h1>
           <p class="max-w-3xl text-lg">{city.intro}</p>
         </div>
         <div class="soft-card p-6">
@@ -101,7 +101,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
     </div>
   </section>
 
-  <section class="section-gap bg-white">
+  <section class="section-gap bg-[var(--color-surface)]">
     <div class="shell">
       <SectionTitle
         eyebrow="Monthly snapshot"
@@ -229,7 +229,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
       {city.rentEvidenceBatches.length > 0 ? (
         <div class="mt-6 grid gap-3">
           {city.rentEvidenceBatches.map((batch) => (
-            <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+            <article class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
               <p class="font-medium text-[var(--color-ink)]">Batch {batch.id}</p>
               <p class="mt-1 text-[var(--color-muted)]">
                 {batch.collectionWindowStart} to {batch.collectionWindowEnd} · {batch.approvalStatus}
@@ -242,7 +242,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
     </div>
   </section>
 
-  <section class="section-gap bg-white">
+  <section class="section-gap bg-[var(--color-surface)]">
     <div class="shell">
       <SectionTitle eyebrow="FAQ" title={`Frequently asked questions about living in ${city.name}`} />
       <FaqList items={city.faq} />
@@ -257,7 +257,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
           {city.assumptionsUsed.length > 0 ? (
             <div class="grid gap-3">
               {city.assumptionsUsed.map((assumption) => (
-                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                <article class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
                   <p class="font-medium text-[var(--color-ink)]">{assumption.name}</p>
                   <p class="mt-1 text-[var(--color-muted)]">
                     {assumption.value} {assumption.unit} · v{assumption.version}
@@ -271,7 +271,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
             <div class="grid gap-4">
               <h3 class="text-base font-semibold text-[var(--color-ink)]">Grocery basket methodology</h3>
               {city.groceryBaskets.map((basket) => (
-                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                <article class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
                   <p class="font-medium text-[var(--color-ink)]">{basket.label} · {basket.dietaryProfile}</p>
                   <p class="mt-1 text-[var(--color-muted)]">Reviewed {basket.reviewedAt} · v{basket.version}</p>
                   <p class="mt-2 text-[var(--color-muted)]">{basket.notes}</p>
@@ -303,7 +303,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
             <div class="grid gap-4">
               <h3 class="text-base font-semibold text-[var(--color-ink)]">Utility consumption profiles</h3>
               {city.utilityProfiles.map((profile) => (
-                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                <article class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
                   <p class="font-medium text-[var(--color-ink)]">{profile.label}</p>
                   <p class="mt-1 text-[var(--color-muted)]">Reviewed {profile.reviewedAt} · v{profile.version}</p>
                   <p class="mt-2 text-[var(--color-muted)]">{profile.notes}</p>
@@ -327,7 +327,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
           <p>{city.methodologyNote}</p>
           <div class="grid gap-4">
             {groupedCitations.map((group) => (
-              <article class="rounded-3xl border border-[var(--color-line)] bg-white p-4">
+              <article class="rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="text-base font-semibold text-[var(--color-ink)]">{group.label}</h3>
                   <span class="pill">{group.qualifiesForIndexable ? 'Traceable' : 'Still limited'}</span>
@@ -354,7 +354,7 @@ const groupedCitations = city.categoryPublication.map((category) => ({
             <div class="grid gap-3">
               <h3 class="text-base font-semibold text-[var(--color-ink)]">Editorial review records</h3>
               {city.editorialEvidence.map((evidence) => (
-                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                <article class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
                   <p class="font-medium text-[var(--color-ink)]">{evidence.title}</p>
                   <p class="mt-1 text-[var(--color-muted)]">
                     {evidence.collectionDate} · {evidence.geographyScope} · reviewer {evidence.reviewer}

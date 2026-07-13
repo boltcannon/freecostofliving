@@ -52,7 +52,7 @@ const jsonLd = [faqJsonLd(homeFaq)];
     <div class="shell grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
       <div class="space-y-6">
         <p class="pill">Cleaner than crowded cost indexes</p>
-        <h1 class="max-w-4xl text-5xl font-semibold tracking-[-0.06em] sm:text-6xl">
+        <h1 class="hero-title">
           Cost-of-living decisions built around real monthly trade-offs.
         </h1>
         <p class="max-w-2xl text-lg sm:text-xl">
@@ -103,7 +103,7 @@ const jsonLd = [faqJsonLd(homeFaq)];
             </label>
           </div>
 
-          <div class="rounded-3xl border border-[var(--color-line)] bg-white p-5">
+          <div class="rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
             <p class="text-sm text-[var(--color-muted)]">Estimated monthly cost</p>
             <p class="mt-2 text-4xl font-semibold tracking-[-0.05em] text-[var(--color-ink)]" data-preview-output="monthlyCost">
               {formatCurrency(preview.monthlyCost, 'INR')}
@@ -122,7 +122,7 @@ const jsonLd = [faqJsonLd(homeFaq)];
             </div>
           </div>
 
-          <p class="rounded-2xl border border-[var(--color-line)] bg-white/80 px-4 py-3 text-sm" data-preview-note>
+          <p class="rounded-2xl border border-[var(--color-line)] bg-[color-mix(in_srgb,var(--color-surface)_88%,transparent)] px-4 py-3 text-sm" data-preview-note>
             Source-aware estimate using a small seed dataset. Confidence labels and methodology matter more than false precision at this stage.
           </p>
 
@@ -148,7 +148,7 @@ const jsonLd = [faqJsonLd(homeFaq)];
     </div>
   </section>
 
-  <section class="section-gap bg-white">
+  <section class="section-gap bg-[var(--color-surface)]">
     <div class="shell grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
       <div class="space-y-4">
         <p class="pill">Why this wins</p>
@@ -221,7 +221,7 @@ const jsonLd = [faqJsonLd(homeFaq)];
     </div>
   </section>
 
-  <section class="section-gap bg-white">
+  <section class="section-gap bg-[var(--color-surface)]">
     <div class="shell">
       <SectionTitle
         eyebrow="FAQ"

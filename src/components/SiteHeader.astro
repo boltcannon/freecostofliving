@@ -2,18 +2,18 @@
 import { calculatorCurrencies, cities, currencies } from '../data/cities';
 ---
 
-<header class="sticky top-0 z-40 border-b border-[var(--color-line)] bg-white/88 backdrop-blur">
-  <div class="shell flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
-    <div class="flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-3">
-        <span class="flex size-10 items-center justify-center rounded-2xl bg-[var(--color-accent)] text-sm font-semibold text-white">COL</span>
-        <span>
-          <span class="block text-sm font-semibold text-[var(--color-ink)]">Cost of Living</span>
-          <span class="block text-xs uppercase tracking-[0.16em] text-[var(--color-muted)]">freecostofliving.com</span>
+<header class="border-b border-[var(--color-line)] bg-[color-mix(in_srgb,var(--color-surface)_82%,transparent)] backdrop-blur">
+  <div class="shell flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+    <div class="flex items-center justify-between gap-2 sm:gap-3">
+      <a href="/" class="flex min-w-0 items-center gap-2 sm:gap-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-accent)] text-sm font-semibold text-[var(--color-paper)]">COL</span>
+        <span class="min-w-0">
+          <span class="block truncate text-[13px] font-semibold text-[var(--color-ink)] sm:text-sm">Cost of Living</span>
+          <span class="hidden truncate text-xs uppercase tracking-[0.16em] text-[var(--color-muted)] sm:block">freecostofliving.com</span>
         </span>
       </a>
 
-      <nav class="hidden items-center gap-2 lg:flex">
+      <nav class="hidden items-center gap-1 xl:flex">
         <a href="/countries" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Countries</a>
         <a href="/cities" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Cities</a>
         <a href="/compare" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Compare</a>
@@ -21,20 +21,31 @@ import { calculatorCurrencies, cities, currencies } from '../data/cities';
         <a href="/methodology" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Methodology</a>
       </nav>
 
-      <button
-        id="mobile-menu-button"
-        type="button"
-        class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-2xl border border-[var(--color-line)] bg-white text-sm font-medium text-[var(--color-ink)] lg:hidden"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label="Toggle navigation menu"
-      >
-        Menu
-      </button>
+      <div class="flex shrink-0 items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="theme-toggle px-3 sm:px-4"
+          aria-pressed="false"
+          aria-label="Toggle dark mode"
+        >
+          Mode
+        </button>
+        <button
+          id="mobile-menu-button"
+          type="button"
+          class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3 text-sm font-medium text-[var(--color-ink)] xl:hidden sm:px-4"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu"
+        >
+          Menu
+        </button>
+      </div>
     </div>
 
-    <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] lg:w-[34rem]">
-      <form id="city-search-form" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <div class="grid gap-3 lg:w-[32rem]">
+      <form id="city-search-form" class="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
         <label for="city-search" class="sr-only">Search city</label>
         <input
           id="city-search"
@@ -44,7 +55,7 @@ import { calculatorCurrencies, cities, currencies } from '../data/cities';
           name="city"
           placeholder="Search Mumbai, London, New York..."
         />
-        <button type="submit" class="button-secondary min-h-12">Go</button>
+        <button type="submit" class="button-secondary min-h-12 px-4 sm:px-5">Go</button>
         <datalist id="city-search-list">
           {cities.map((city) => <option value={city.name} label={`/cost-of-living/${city.slug}`} />)}
         </datalist>
@@ -61,7 +72,7 @@ import { calculatorCurrencies, cities, currencies } from '../data/cities';
       </label>
     </div>
 
-    <nav id="mobile-menu" class="grid gap-2 border-t border-[var(--color-line)] pt-4 lg:hidden" hidden>
+    <nav id="mobile-menu" class="grid gap-2 border-t border-[var(--color-line)] pt-3 xl:hidden" hidden>
       <a href="/countries" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Countries</a>
       <a href="/cities" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Cities</a>
       <a href="/compare" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Compare</a>
