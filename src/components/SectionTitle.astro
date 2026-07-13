@@ -1,0 +1,16 @@
+---
+const { eyebrow, title, description } = Astro.props as {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  level?: 1 | 2;
+};
+
+const HeadingTag = (Astro.props.level ?? 2) === 1 ? 'h1' : 'h2';
+---
+
+<div class="mb-8 max-w-3xl space-y-3">
+  <p class="pill">{eyebrow}</p>
+  <HeadingTag class="text-3xl font-semibold sm:text-4xl">{title}</HeadingTag>
+  {description ? <p class="text-base sm:text-lg">{description}</p> : null}
+</div>

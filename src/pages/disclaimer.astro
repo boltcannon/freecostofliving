@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumbJsonLd } from '../lib/seo';
+---
+
+<BaseLayout
+  title="Disclaimer"
+  description="Read the Cost of Living disclaimer for estimate usage and data interpretation."
+  canonicalPath="/disclaimer"
+  jsonLd={[breadcrumbJsonLd([{ label: 'Home', href: '/' }, { label: 'Disclaimer', href: '/disclaimer' }])]}
+>
+  <section class="section-gap">
+    <div class="shell max-w-4xl">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Disclaimer' }]} />
+      <h1 class="text-5xl font-semibold sm:text-6xl">Disclaimer</h1>
+      <p class="mt-6 text-base">
+        Estimates on this site are informational only and should not be treated as legal, financial, tax, or relocation advice. Real-world costs vary by neighborhood, season, exchange rates, housing quality, family needs, and negotiated compensation.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

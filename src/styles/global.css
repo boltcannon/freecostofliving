@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", monospace;
+  --color-ink: #0f1115;
+  --color-paper: #ffffff;
+  --color-paper-soft: #f6f7f8;
+  --color-line: #e5e7eb;
+  --color-line-strong: #c7cbd1;
+  --color-muted: #5b6470;
+  --color-accent: #111827;
+  --color-accent-soft: #eef2ff;
+  --shadow-card: 0 1px 1px rgba(15, 17, 21, 0.04), 0 10px 30px rgba(15, 17, 21, 0.06);
+}
+
+@layer base {
+  :root {
+    color: var(--color-ink);
+    background:
+      radial-gradient(circle at top left, rgba(148, 163, 184, 0.15), transparent 35%),
+      radial-gradient(circle at 80% 0%, rgba(209, 213, 219, 0.18), transparent 30%),
+      linear-gradient(180deg, #fcfcfd 0%, #ffffff 22%, #f8f9fb 100%);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-transparent font-sans text-[15px] leading-6 text-[var(--color-ink)];
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply m-0 tracking-[-0.04em] text-[var(--color-ink)];
+  }
+
+  p {
+    @apply m-0 text-[var(--color-muted)];
+  }
+
+  a {
+    @apply text-inherit no-underline;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 70%, white);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-gap {
+    @apply py-10 sm:py-14 lg:py-20;
+  }
+
+  .hairline-card {
+    @apply rounded-3xl border border-[var(--color-line)] bg-white;
+    box-shadow: var(--shadow-card);
+  }
+
+  .soft-card {
+    @apply rounded-3xl border border-[var(--color-line)] bg-[var(--color-paper-soft)];
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full border border-[var(--color-line)] px-3 py-1 text-xs uppercase tracking-[0.16em] text-[var(--color-muted)];
+  }
+
+  .button-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--color-accent)] px-5 py-3 text-sm font-medium text-white transition hover:opacity-90;
+  }
+
+  .button-secondary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--color-line-strong)] bg-white px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:border-[var(--color-ink)];
+  }
+
+  .input-base {
+    @apply h-12 rounded-2xl border border-[var(--color-line)] bg-white px-4 text-sm text-[var(--color-ink)] outline-none transition placeholder:text-slate-400 focus:border-[var(--color-ink)];
+  }
+
+  .data-table {
+    @apply w-full border-separate border-spacing-0 overflow-hidden rounded-3xl border border-[var(--color-line)];
+  }
+
+  .data-table th {
+    @apply border-b border-[var(--color-line)] bg-[var(--color-paper-soft)] px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted)];
+  }
+
+  .data-table td {
+    @apply border-b border-[var(--color-line)] px-4 py-4 align-top text-sm text-[var(--color-ink)];
+  }
+
+  .data-table tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .hero-glow {
+    background:
+      radial-gradient(circle at top left, rgba(15, 23, 42, 0.14), transparent 30%),
+      radial-gradient(circle at top right, rgba(148, 163, 184, 0.26), transparent 32%),
+      linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(245, 247, 250, 0.96));
+  }
+
+  .skip-link {
+    @apply absolute left-4 top-4 z-50 rounded-full bg-[var(--color-accent)] px-4 py-3 text-sm font-medium text-white;
+    transform: translateY(-160%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+}

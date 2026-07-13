@@ -1,0 +1,33 @@
+{
+  "batch": {
+    "approvalStatus": "draft",
+    "cityId": "bengaluru",
+    "collectionMethodology": "Manual evidence collection only. No automated scraping of proprietary portals.",
+    "collectionWindowEnd": "2026-07-13",
+    "collectionWindowStart": "2026-07-13",
+    "collector": "codex",
+    "duplicateCount": 0,
+    "exclusionRules": [
+      "Exclude observations that bundle deposits into monthly rent.",
+      "Exclude observations without bedroom or furnishing context.",
+      "Exclude observations outside Bengaluru municipal scope."
+    ],
+    "geographicScope": "Bengaluru neighbourhood rent evidence",
+    "id": "bengaluru-rent-template-2026-07-13",
+    "includedHousingTypes": [
+      "one-bedroom unfurnished private rental",
+      "one-bedroom furnished private rental",
+      "two-bedroom unfurnished private rental",
+      "two-bedroom furnished private rental"
+    ],
+    "notes": "Template batch. Add manually collected evidence before review.",
+    "observationIds": [],
+    "outlierCount": 0,
+    "rawEvidenceReferenceIds": [],
+    "reviewer": "pending"
+  },
+  "evidenceReferences": [],
+  "observations": [],
+  "reviewLog": [],
+  "version": "1.0.0"
+}

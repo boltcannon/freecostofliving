@@ -9,9 +9,35 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test tests/*.test.mjs",
+    "validate:data": "node scripts/validate-data.mjs",
+    "validate:links": "node scripts/validate-links.mjs",
+    "report:publication": "node scripts/report-publication.mjs",
+    "report:stale": "node scripts/report-stale-data.mjs",
+    "validate:sitemap": "node scripts/validate-sitemap.mjs",
+    "data:bootstrap": "node scripts/bootstrap-approved.mjs",
+    "data:fetch": "node scripts/data-fetch.mjs",
+    "data:transform": "node scripts/data-transform.mjs",
+    "data:validate": "node scripts/data-validate.mjs",
+    "data:diff": "node scripts/data-diff.mjs",
+    "data:approve": "node scripts/data-approve.mjs",
+    "data:report": "node scripts/data-report.mjs",
+    "rent:create-batch": "node scripts/rent-create-batch.mjs",
+    "rent:add-observation": "node scripts/rent-add-observation.mjs",
+    "rent:validate-batch": "node scripts/rent-validate-batch.mjs",
+    "rent:review-batch": "node scripts/rent-review-batch.mjs",
+    "rent:report": "node scripts/rent-report.mjs",
+    "rent:approve-batch": "node scripts/rent-approve-batch.mjs"
   },
   "dependencies": {
     "astro": "^7.0.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/sitemap": "^3.7.3",
+    "@tailwindcss/vite": "^4.3.2",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^6.0.3"
   }
 }

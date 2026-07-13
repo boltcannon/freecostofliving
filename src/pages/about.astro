@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumbJsonLd } from '../lib/seo';
+---
+
+<BaseLayout
+  title="About"
+  description="About Cost of Living and the product direction behind a faster, cleaner, and more helpful affordability website."
+  canonicalPath="/about"
+  jsonLd={[breadcrumbJsonLd([{ label: 'Home', href: '/' }, { label: 'About', href: '/about' }])]}
+>
+  <section class="section-gap">
+    <div class="shell max-w-4xl">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
+      <h1 class="text-5xl font-semibold sm:text-6xl">About Cost of Living</h1>
+      <p class="mt-6 text-lg">
+        Cost of Living is designed to make affordability research easier to understand and easier to act on. The goal is not to win on sheer data volume alone, but on clarity, speed, and decision support.
+      </p>
+      <p class="mt-4 text-base">
+        This MVP focuses on clean city pages, stronger SEO foundations, and calculators that turn static prices into budgeting guidance for real households.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

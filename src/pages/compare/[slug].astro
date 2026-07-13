@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { featuredComparisons } from '../../data/cities';
+import { buildComparisonSummary, formatCurrency, getCityBySlug } from '../../lib/costs';
+import { breadcrumbJsonLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return featuredComparisons.map((comparison) => ({
+    params: { slug: comparison.slug },
+    props: { comparisonSlug: comparison.slug },
+  }));
+}
+
+const { comparisonSlug } = Astro.props as { comparisonSlug: string };
+const comparison = featuredComparisons.find((item) => item.slug === comparisonSlug);
+
+if (!comparison) {
+  throw new Error(`Unknown comparison slug: ${comparisonSlug}`);
+}
+
+const from = getCityBySlug(comparison.from);
+const to = getCityBySlug(comparison.to);
+
+if (!from || !to) {
+  throw new Error(`Comparison cities missing for ${comparisonSlug}`);
+}
+
+const insight = buildComparisonSummary(from, to);
+---
+
+<BaseLayout
+  title={`${from.name} vs ${to.name} Cost of Living`}
+  description={`Compare ${from.name} and ${to.name} across rent, salary, single-person costs, and overall affordability.`}
+  canonicalPath={`/compare/${comparison.slug}`}
+  jsonLd={[
+    breadcrumbJsonLd([
+      { label: 'Home', href: '/' },
+      { label: 'Compare', href: '/compare' },
+      { label: `${from.name} vs ${to.name}`, href: `/compare/${comparison.slug}` },
+    ]),
+  ]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Compare', href: '/compare' }, { label: `${from.name} vs ${to.name}` }]} />
+      <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="space-y-5">
+          <p class="pill">Comparison page</p>
+          <h1 class="text-5xl font-semibold sm:text-6xl">{from.name} vs {to.name}</h1>
+          <p class="max-w-3xl text-lg">
+            {comparison.summary} In this MVP model, {to.name} is about {insight.percentage.toFixed(0)}% {insight.direction} than {from.name} for a moderate single-person setup.
+          </p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <MetricCard label={`${from.name} single cost`} value={formatCurrency(from.monthlyCosts.single, from.currency)} />
+          <MetricCard label={`${to.name} single cost`} value={formatCurrency(to.monthlyCosts.single, to.currency)} />
+          <MetricCard label={`${from.name} recommended salary`} value={formatCurrency(from.salary.recommended, from.currency)} />
+          <MetricCard label={`${to.name} recommended salary`} value={formatCurrency(to.salary.recommended, to.currency)} />
+        </div>
+      </div>
+      <div class="mt-6 grid gap-4 lg:grid-cols-2">
+        <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-4 text-sm">
+          <p class="font-medium text-[var(--color-ink)]">{from.name}</p>
+          <p class="mt-2">Confidence: {from.confidence.label}</p>
+          <p class="mt-1">Last verified: {from.confidence.lastVerifiedAt}</p>
+        </div>
+        <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-4 text-sm">
+          <p class="font-medium text-[var(--color-ink)]">{to.name}</p>
+          <p class="mt-2">Confidence: {to.confidence.label}</p>
+          <p class="mt-1">Last verified: {to.confidence.lastVerifiedAt}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap pt-0">
+    <div class="shell grid gap-6 lg:grid-cols-2">
+      <div class="hairline-card p-6">
+        <h2 class="text-2xl font-semibold">{from.name}</h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <MetricCard label="1BR outside centre" value={formatCurrency(from.rent.oneBedroomOutside, from.currency)} />
+          <MetricCard label="Average net salary" value={formatCurrency(from.salary.averageNet, from.currency)} />
+          <MetricCard label="Comfortable range" value={formatCurrency(from.lifestyleRanges.comfortable, from.currency)} />
+          <MetricCard label="Potential savings" value={formatCurrency(from.salary.potentialSavings, from.currency)} />
+        </div>
+      </div>
+
+      <div class="hairline-card p-6">
+        <h2 class="text-2xl font-semibold">{to.name}</h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <MetricCard label="1BR outside centre" value={formatCurrency(to.rent.oneBedroomOutside, to.currency)} />
+          <MetricCard label="Average net salary" value={formatCurrency(to.salary.averageNet, to.currency)} />
+          <MetricCard label="Comfortable range" value={formatCurrency(to.lifestyleRanges.comfortable, to.currency)} />
+          <MetricCard label="Potential savings" value={formatCurrency(to.salary.potentialSavings, to.currency)} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap bg-white">
+    <div class="shell">
+      <SectionTitle
+        eyebrow="What changes"
+        title="The biggest switch is not one number. It is the combination."
+        description={`${from.name} and ${to.name} differ in rent pressure, salary upside, and the shape of discretionary spending. This page keeps those signals close together instead of spreading them across unrelated tools.`}
+      />
+      <div class="grid gap-4 sm:grid-cols-3">
+        <MetricCard label="Rent pressure" value={insight.direction === 'cheaper' ? `${to.name} lower` : `${to.name} higher`} />
+        <MetricCard label="Salary requirement gap" value={insight.salaryGap >= 0 ? 'Higher in target city' : 'Lower in target city'} />
+        <MetricCard label="Best next step" value="Run calculator" hint="Use your own household and income assumptions." />
+      </div>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/calculators/cost-of-living" class="button-primary">Open calculator</a>
+        <a href={`/cost-of-living/${from.slug}`} class="button-secondary">See {from.name}</a>
+        <a href={`/cost-of-living/${to.slug}`} class="button-secondary">See {to.name}</a>
+        <a href="/methodology" class="button-secondary">Methodology</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

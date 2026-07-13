@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { cities } from '../../data/cities';
+import { breadcrumbJsonLd } from '../../lib/seo';
+
+const indianCities = cities.filter((city) => city.country === 'India');
+---
+
+<BaseLayout
+  title="Countries Cost of Living Directory"
+  description="Browse country-level cost-of-living entry points and jump into city pages, calculators, and comparisons."
+  canonicalPath="/countries"
+  jsonLd={[breadcrumbJsonLd([{ label: 'Home', href: '/' }, { label: 'Countries', href: '/countries' }])]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Countries' }]} />
+      <SectionTitle
+        eyebrow="Countries"
+        title="Country-level starting points for city-by-city affordability research."
+        description="This MVP begins with India as the main country hub and connects it to structured city, comparison, and calculator pages."
+        level={1}
+      />
+      <div class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <a href="/countries/india" class="hairline-card flex flex-col gap-5 p-6 transition hover:border-[var(--color-ink)]">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="text-3xl font-semibold">India</h2>
+            <span class="pill">Active hub</span>
+          </div>
+          <p>Compare major Indian cities across rent, groceries, transport, utilities, and salary readiness from a single, search-friendly country hub.</p>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <MetricCard label="Cities in MVP" value={String(indianCities.length)} />
+            <MetricCard label="Focus" value="Urban affordability" />
+            <MetricCard label="Why it matters" value="Strong search intent" />
+          </div>
+        </a>
+        <div class="soft-card p-6">
+          <h3 class="text-2xl font-semibold">Next expansion lanes</h3>
+          <p class="mt-3 text-sm">
+            The data model already supports more countries. The next step is adding country-specific landing pages with localized currency defaults, legal copy, and source integrations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

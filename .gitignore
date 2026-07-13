@@ -15,7 +15,13 @@ pnpm-debug.log*
 
 # environment variables
 .env
+.env.*
 .env.production
+
+# data ingestion artifacts
+data/raw/
+data/staged/
+data/rejected/
 
 # macOS-specific files
 .DS_Store

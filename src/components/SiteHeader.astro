@@ -1,0 +1,76 @@
+---
+import { calculatorCurrencies, cities, currencies } from '../data/cities';
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--color-line)] bg-white/88 backdrop-blur">
+  <div class="shell flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3">
+        <span class="flex size-10 items-center justify-center rounded-2xl bg-[var(--color-accent)] text-sm font-semibold text-white">COL</span>
+        <span>
+          <span class="block text-sm font-semibold text-[var(--color-ink)]">Cost of Living</span>
+          <span class="block text-xs uppercase tracking-[0.16em] text-[var(--color-muted)]">freecostofliving.com</span>
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-2 lg:flex">
+        <a href="/countries" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Countries</a>
+        <a href="/cities" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Cities</a>
+        <a href="/compare" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Compare</a>
+        <a href="/calculators/cost-of-living" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Calculators</a>
+        <a href="/methodology" class="rounded-full px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">Methodology</a>
+      </nav>
+
+      <button
+        id="mobile-menu-button"
+        type="button"
+        class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-2xl border border-[var(--color-line)] bg-white text-sm font-medium text-[var(--color-ink)] lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Toggle navigation menu"
+      >
+        Menu
+      </button>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] lg:w-[34rem]">
+      <form id="city-search-form" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <label for="city-search" class="sr-only">Search city</label>
+        <input
+          id="city-search"
+          class="input-base w-full"
+          type="search"
+          list="city-search-list"
+          name="city"
+          placeholder="Search Mumbai, London, New York..."
+        />
+        <button type="submit" class="button-secondary min-h-12">Go</button>
+        <datalist id="city-search-list">
+          {cities.map((city) => <option value={city.name} label={`/cost-of-living/${city.slug}`} />)}
+        </datalist>
+      </form>
+
+      <label class="relative">
+        <span class="sr-only">Preferred currency</span>
+        <select id="global-currency" class="input-base w-full appearance-none pr-10">
+          {calculatorCurrencies.map((code) => (
+            <option value={code}>{code} - {currencies[code].label}</option>
+          ))}
+        </select>
+        <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-[var(--color-muted)]">v</span>
+      </label>
+    </div>
+
+    <nav id="mobile-menu" class="grid gap-2 border-t border-[var(--color-line)] pt-4 lg:hidden" hidden>
+      <a href="/countries" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Countries</a>
+      <a href="/cities" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Cities</a>
+      <a href="/compare" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Compare</a>
+      <a href="/calculators/cost-of-living" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Calculators</a>
+      <a href="/methodology" class="rounded-2xl px-4 py-3 text-sm text-[var(--color-muted)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-ink)]">Methodology</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import '../scripts/header.ts';
+</script>

@@ -1,0 +1,371 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CategoryTable from '../../components/CategoryTable.astro';
+import FaqList from '../../components/FaqList.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { cities } from '../../data/cities';
+import { formatCurrency, getCityBySlug } from '../../lib/costs';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return cities.map((city) => ({
+    params: { slug: city.slug },
+    props: { citySlug: city.slug },
+  }));
+}
+
+const { citySlug } = Astro.props as { citySlug: string };
+const city = getCityBySlug(citySlug);
+
+if (!city) {
+  throw new Error(`Missing city for slug: ${citySlug}`);
+}
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Cities', href: '/cities' },
+  { label: city.name, href: `/cost-of-living/${city.slug}` },
+];
+
+const groupedCitations = city.categoryPublication.map((category) => ({
+  ...category,
+  citations: city.citations.filter((citation) => category.itemIds.includes(citation.itemId)),
+}));
+---
+
+<BaseLayout
+  title={`Cost of Living in ${city.name}`}
+  description={`See source-aware monthly costs in ${city.name}, including a single-person estimate of ${formatCurrency(city.monthlyCosts.single, city.currency)}, category confidence, and methodology-backed budgeting guidance.`}
+  canonicalPath={`/cost-of-living/${city.slug}`}
+  noindex={city.publication.noindex}
+  jsonLd={[breadcrumbJsonLd(breadcrumbs), faqJsonLd(city.faq)]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <span class="pill">{city.country}</span>
+            <span class="pill">{city.stateOrRegion}</span>
+            <span class="pill">Updated {city.updatedAt}</span>
+          </div>
+          <h1 class="text-5xl font-semibold sm:text-6xl">Cost of Living in {city.name}</h1>
+          <p class="max-w-3xl text-lg">{city.intro}</p>
+        </div>
+        <div class="soft-card p-6">
+          <p class="text-sm font-medium uppercase tracking-[0.16em] text-[var(--color-muted)]">Trust and freshness</p>
+          <p class="mt-4 text-sm">Last updated: {city.updatedAt}</p>
+          <p class="mt-2 text-sm">Last verified: {city.confidence.lastVerifiedAt}</p>
+          <p class="mt-2 text-sm">Confidence: {city.confidence.label}</p>
+          <p class="mt-2 text-sm">Source mix: {city.confidence.sourceTypes.map((entry: string) => entry.replaceAll('_', ' ')).join(', ')}</p>
+          <p class="mt-2 text-sm">
+            Estimated single-person range:
+            {' '}
+            {formatCurrency(city.citywideMonthlyRange.min, city.currency)} to {formatCurrency(city.citywideMonthlyRange.max, city.currency)}
+          </p>
+          <p class="mt-2 text-sm">
+            Publication status:
+            {' '}
+            {city.publication.state}
+          </p>
+          {city.publication.mandatoryCategoryFailures.length > 0 ? (
+            <p class="mt-2 text-sm text-[var(--color-muted)]">
+              Mandatory blockers:
+              {' '}
+              {city.publication.mandatoryCategoryFailures.join(' | ')}
+            </p>
+          ) : null}
+          <p class="mt-2 text-sm">
+            Missing data:
+            {' '}
+            {city.missingItems.length > 0 ? city.missingItems.join(', ') : 'No missing items in the current seed set.'}
+          </p>
+          <p class="mt-2 text-sm">{city.sourceNote}</p>
+          <p class="mt-2 text-sm">Quality note: {city.contributorNote}</p>
+          <p class="mt-2 text-sm">Eligibility note: {city.publication.reason}</p>
+          <a href="/methodology" class="mt-4 inline-flex text-sm font-medium text-[var(--color-ink)] underline">Review methodology</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap pt-0">
+    <div class="shell grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricCard label="Student estimate" value={formatCurrency(city.monthlyCosts.student, city.currency)} />
+      <MetricCard label="Single-person estimate" value={formatCurrency(city.monthlyCosts.single, city.currency)} />
+      <MetricCard label="Couple estimate" value={formatCurrency(city.monthlyCosts.couple, city.currency)} />
+      <MetricCard label="Family estimate" value={formatCurrency(city.monthlyCosts.family, city.currency)} />
+    </div>
+  </section>
+
+  <section class="section-gap bg-white">
+    <div class="shell">
+      <SectionTitle
+        eyebrow="Monthly snapshot"
+        title={`${city.name} at a glance`}
+        description="High-signal numbers first so users can orient before scanning the category tables."
+      />
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard label="Average net salary" value={formatCurrency(city.salary.averageNet, city.currency)} />
+        <MetricCard label="Recommended salary" value={formatCurrency(city.salary.recommended, city.currency)} />
+        <MetricCard label="Potential savings" value={formatCurrency(city.salary.potentialSavings, city.currency)} />
+        <MetricCard label="Comfortable range" value={formatCurrency(city.lifestyleRanges.comfortable, city.currency)} />
+      </div>
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <MetricCard label="Budget range" value={formatCurrency(city.lifestyleRanges.budget, city.currency)} />
+        <MetricCard label="Moderate range" value={formatCurrency(city.lifestyleRanges.moderate, city.currency)} />
+        <MetricCard label="Population" value={city.population} />
+      </div>
+      <div class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-4 text-sm">
+        Recommended salary and potential savings are derived from raw observations plus the calculator methodology. They are not stored as standalone source facts.
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap">
+    <div class="shell grid gap-8 lg:grid-cols-2">
+      <CategoryTable title="Rent breakdown" rows={city.detailTables.rent} currency={city.currency} />
+      <CategoryTable title="Food costs" rows={city.detailTables.food} currency={city.currency} />
+      <CategoryTable title="Transport costs" rows={city.detailTables.transport} currency={city.currency} />
+      <CategoryTable title="Utilities" rows={city.detailTables.utilities} currency={city.currency} />
+      <CategoryTable title="Healthcare" rows={city.detailTables.healthcare} currency={city.currency} />
+      <div class="hairline-card p-6">
+        <h3 class="text-xl font-semibold">Next step links</h3>
+        <p class="mt-3 text-sm">This is where the product becomes more useful than a static table: users can immediately continue into calculators and comparable cities.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/calculators/cost-of-living" class="button-primary">Open calculator</a>
+          <a href="/calculators/salary-required" class="button-secondary">Plan salary</a>
+        </div>
+        <div class="mt-6 border-t border-[var(--color-line)] pt-6">
+          <p class="text-sm font-medium text-[var(--color-ink)]">Compare {city.name} with</p>
+          <div class="mt-3 flex flex-wrap gap-3">
+            {city.comparisonTargets.map((targetSlug: string) => {
+              const targetCity = getCityBySlug(targetSlug);
+              return targetCity ? (
+                <a href={`/compare?from=${city.slug}&to=${targetCity.slug}#compare-tool`} class="button-secondary">
+                  {targetCity.name}
+                </a>
+              ) : null;
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap pt-0">
+    <div class="shell">
+      <SectionTitle
+        eyebrow="Publication readiness"
+        title={`${city.name} category health`}
+        description="Each category shows whether it is fresh enough, confident enough, and traceable enough to support indexing."
+      />
+      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {city.categoryPublication.map((category) => (
+          <article class="hairline-card p-5">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-base font-semibold text-[var(--color-ink)]">{category.label}</h3>
+              <span class="pill">{Math.round(category.confidenceScore * 100)}%</span>
+            </div>
+            <p class="mt-3 text-sm text-[var(--color-muted)]">
+              Freshness:
+              {' '}
+              {category.freshnessDays == null ? 'No current observation' : `${category.freshnessDays} days`}
+            </p>
+            <p class="mt-1 text-sm text-[var(--color-muted)]">
+              Coverage:
+              {' '}
+              {Math.round(category.coverageScore * 100)}%
+            </p>
+            <p class="mt-1 text-sm text-[var(--color-muted)]">
+              Status:
+              {' '}
+              {category.qualifiesForIndexable ? 'Ready for indexing rules' : 'Needs stronger evidence'}
+            </p>
+            {category.limitationNote ? <p class="mt-3 text-sm">{category.limitationNote}</p> : null}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap pt-0">
+    <div class="shell">
+      <SectionTitle
+        eyebrow="Rent methodology"
+        title={`How rent is currently handled in ${city.name}`}
+        description="Neighbourhood-aware rent evidence is only shown once reviewed batches have been approved and traced into the published dataset."
+      />
+      {city.rentSegmentSummaries.length > 0 ? (
+        <div class="grid gap-4 lg:grid-cols-2">
+          {city.rentSegmentSummaries.map((segment) => (
+            <article class="hairline-card p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="text-base font-semibold text-[var(--color-ink)]">{segment.neighbourhoodId.replace('bengaluru-', '').replaceAll('-', ' ')}</h3>
+                <span class="pill">{Math.round(segment.confidenceScore * 100)}%</span>
+              </div>
+              <p class="mt-3 text-sm text-[var(--color-muted)]">
+                {segment.bedroomCount} bedroom · {segment.occupancyType} · {segment.furnishingStatus}
+              </p>
+              <p class="mt-2 text-sm text-[var(--color-muted)]">
+                {segment.observationCount} observations · {segment.independentEvidenceCount} independent evidence references
+              </p>
+              <p class="mt-2 text-sm">
+                Range: {formatCurrency(segment.minimumValue, city.currency)} to {formatCurrency(segment.maximumValue, city.currency)}
+              </p>
+              <p class="mt-2 text-sm">Median: {formatCurrency(segment.medianValue, city.currency)}</p>
+              <p class="mt-2 text-sm text-[var(--color-muted)]">{segment.notes}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="hairline-card p-5 text-sm">
+          No approved neighbourhood rent segments are published yet. Bengaluru rent still relies on legacy city-centre/outside editorial placeholders, which is why rent remains the mandatory publication blocker.
+        </div>
+      )}
+      {city.rentEvidenceBatches.length > 0 ? (
+        <div class="mt-6 grid gap-3">
+          {city.rentEvidenceBatches.map((batch) => (
+            <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+              <p class="font-medium text-[var(--color-ink)]">Batch {batch.id}</p>
+              <p class="mt-1 text-[var(--color-muted)]">
+                {batch.collectionWindowStart} to {batch.collectionWindowEnd} · {batch.approvalStatus}
+              </p>
+              <p class="mt-2 text-[var(--color-muted)]">{batch.collectionMethodology}</p>
+            </article>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  </section>
+
+  <section class="section-gap bg-white">
+    <div class="shell">
+      <SectionTitle eyebrow="FAQ" title={`Frequently asked questions about living in ${city.name}`} />
+      <FaqList items={city.faq} />
+      <details class="mt-6 hairline-card p-5">
+        <summary class="cursor-pointer text-base font-medium text-[var(--color-ink)]">How this estimate was calculated</summary>
+        <div class="mt-4 grid gap-4 text-sm">
+          <p>Displayed household totals are derived from rent, groceries, transport, utilities, healthcare, and leisure observations using the shared budgeting formulas.</p>
+          <p>
+            Publication status: <strong>{city.publication.state}</strong>. Confidence score: {city.confidence.score.toFixed(2)}. Missing core categories:
+            {city.publication.missingCoreCategories.length > 0 ? ` ${city.publication.missingCoreCategories.join(', ')}` : ' none'}.
+          </p>
+          {city.assumptionsUsed.length > 0 ? (
+            <div class="grid gap-3">
+              {city.assumptionsUsed.map((assumption) => (
+                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                  <p class="font-medium text-[var(--color-ink)]">{assumption.name}</p>
+                  <p class="mt-1 text-[var(--color-muted)]">
+                    {assumption.value} {assumption.unit} · v{assumption.version}
+                  </p>
+                  <p class="mt-2 text-[var(--color-muted)]">{assumption.description}</p>
+                </article>
+              ))}
+            </div>
+          ) : null}
+          {city.groceryBaskets.length > 0 ? (
+            <div class="grid gap-4">
+              <h3 class="text-base font-semibold text-[var(--color-ink)]">Grocery basket methodology</h3>
+              {city.groceryBaskets.map((basket) => (
+                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                  <p class="font-medium text-[var(--color-ink)]">{basket.label} · {basket.dietaryProfile}</p>
+                  <p class="mt-1 text-[var(--color-muted)]">Reviewed {basket.reviewedAt} · v{basket.version}</p>
+                  <p class="mt-2 text-[var(--color-muted)]">{basket.notes}</p>
+                  <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-full text-left text-sm">
+                      <thead>
+                        <tr class="border-b border-[var(--color-line)] text-[var(--color-muted)]">
+                          <th class="py-2 pr-4 font-medium">Item</th>
+                          <th class="py-2 pr-4 font-medium">Quantity</th>
+                          <th class="py-2 pr-4 font-medium">Unit price</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {basket.items.map((item) => (
+                          <tr class="border-b border-[var(--color-line)] last:border-b-0">
+                            <td class="py-2 pr-4">{item.label}</td>
+                            <td class="py-2 pr-4">{item.quantity} {item.unit}</td>
+                            <td class="py-2 pr-4">{item.unitPrice} {item.unitPriceUnit}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : null}
+          {city.utilityProfiles.length > 0 ? (
+            <div class="grid gap-4">
+              <h3 class="text-base font-semibold text-[var(--color-ink)]">Utility consumption profiles</h3>
+              {city.utilityProfiles.map((profile) => (
+                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                  <p class="font-medium text-[var(--color-ink)]">{profile.label}</p>
+                  <p class="mt-1 text-[var(--color-muted)]">Reviewed {profile.reviewedAt} · v{profile.version}</p>
+                  <p class="mt-2 text-[var(--color-muted)]">{profile.notes}</p>
+                  <div class="mt-4 grid gap-2">
+                    {profile.components.map((component) => (
+                      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--color-paper-soft)] px-3 py-2">
+                        <span>{component.label}</span>
+                        <span class="text-[var(--color-muted)]">{component.usage} {component.unit} · {formatCurrency(component.amount, city.currency)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </details>
+      <details class="mt-6 hairline-card p-5">
+        <summary class="cursor-pointer text-base font-medium text-[var(--color-ink)]">Source details and provenance</summary>
+        <div class="mt-4 grid gap-4 text-sm">
+          <p>{city.methodologyNote}</p>
+          <div class="grid gap-4">
+            {groupedCitations.map((group) => (
+              <article class="rounded-3xl border border-[var(--color-line)] bg-white p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-base font-semibold text-[var(--color-ink)]">{group.label}</h3>
+                  <span class="pill">{group.qualifiesForIndexable ? 'Traceable' : 'Still limited'}</span>
+                </div>
+                {group.limitationNote ? <p class="mt-2 text-[var(--color-muted)]">{group.limitationNote}</p> : null}
+                <div class="mt-4 grid gap-3">
+                  {group.citations.map((citation: (typeof city.citations)[number]) => (
+                    <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-4">
+                      <p class="font-medium text-[var(--color-ink)]">{citation.itemLabel}</p>
+                      <p class="mt-1 text-[var(--color-muted)]">
+                        {citation.verificationStatus} · observed {citation.observedAt} · verified {citation.lastVerifiedAt}
+                      </p>
+                      <p class="mt-2">
+                        <a href={citation.sourceUrl} class="underline">{citation.sourceName}</a> · {citation.sourcePublisher}
+                      </p>
+                      <p class="mt-2 text-[var(--color-muted)]">{citation.notes}</p>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+          {city.editorialEvidence.length > 0 ? (
+            <div class="grid gap-3">
+              <h3 class="text-base font-semibold text-[var(--color-ink)]">Editorial review records</h3>
+              {city.editorialEvidence.map((evidence) => (
+                <article class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+                  <p class="font-medium text-[var(--color-ink)]">{evidence.title}</p>
+                  <p class="mt-1 text-[var(--color-muted)]">
+                    {evidence.collectionDate} · {evidence.geographyScope} · reviewer {evidence.reviewer}
+                  </p>
+                  <p class="mt-2 text-[var(--color-muted)]">{evidence.notes}</p>
+                </article>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </details>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+import { formatCurrency } from '../lib/costs';
+import type { CityData } from '../data/cities';
+
+const { city } = Astro.props as { city: CityData };
+---
+
+<article class="hairline-card flex h-full flex-col gap-4 p-6">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="pill">{city.country}</span>
+    <span class="pill">{city.stateOrRegion}</span>
+  </div>
+  <div class="space-y-2">
+    <h3 class="text-2xl font-semibold">{city.name}</h3>
+    <p>{city.intro}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <span class="pill">{city.confidence.label}</span>
+    <span class="pill">{city.publication.state}</span>
+    <span class="pill">Verified {city.confidence.lastVerifiedAt}</span>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <div class="rounded-2xl bg-[var(--color-paper-soft)] p-4">
+      <p class="text-xs uppercase tracking-[0.16em] text-[var(--color-muted)]">Single estimate</p>
+      <p class="mt-2 text-xl font-semibold text-[var(--color-ink)]">{formatCurrency(city.monthlyCosts.single, city.currency)}</p>
+    </div>
+    <div class="rounded-2xl bg-[var(--color-paper-soft)] p-4">
+      <p class="text-xs uppercase tracking-[0.16em] text-[var(--color-muted)]">Recommended salary</p>
+      <p class="mt-2 text-xl font-semibold text-[var(--color-ink)]">{formatCurrency(city.salary.recommended, city.currency)}</p>
+    </div>
+  </div>
+  <div class="mt-auto flex items-center justify-between gap-4 pt-2">
+    <p class="text-sm text-[var(--color-muted)]">{city.population} · {city.publication.indexable ? 'Full indexing' : 'Limited preview'}</p>
+    <a href={`/cost-of-living/${city.slug}`} class="button-secondary">Open city</a>
+  </div>
+</article>

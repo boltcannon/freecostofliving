@@ -1,5 +1,13 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import { sitemapFilter } from './scripts/site-publication.mjs';
 
-// https://astro.build/config
-export default defineConfig({});
+export default defineConfig({
+  site: 'https://freecostofliving.com',
+  integrations: [sitemap({ filter: sitemapFilter })],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

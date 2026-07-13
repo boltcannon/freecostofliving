@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BudgetCalculator from '../../components/BudgetCalculator.astro';
+import { breadcrumbJsonLd } from '../../lib/seo';
+---
+
+<BaseLayout
+  title="Salary Required Calculator"
+  description="Calculate the recommended salary needed for different cities and household setups before relocating or evaluating a job offer."
+  canonicalPath="/calculators/salary-required"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { label: 'Home', href: '/' },
+      { label: 'Calculators', href: '/calculators/salary-required' },
+      { label: 'Salary Required Calculator', href: '/calculators/salary-required' },
+    ]),
+  ]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Calculators' }, { label: 'Salary Required' }]} />
+      <BudgetCalculator
+        mode="salary"
+        title="How much salary would you need?"
+        description="This version emphasizes recommended take-home pay first so users can reverse-engineer job offers and relocation packages."
+        headingLevel={1}
+      />
+    </div>
+  </section>
+</BaseLayout>

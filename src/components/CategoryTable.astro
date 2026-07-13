@@ -1,0 +1,41 @@
+---
+import { formatCurrency } from '../lib/costs';
+import type { CityCategoryRow, CurrencyCode } from '../data/cities';
+
+const { title, rows, currency } = Astro.props as {
+  title: string;
+  rows: CityCategoryRow[];
+  currency: CurrencyCode;
+};
+---
+
+<section class="space-y-4">
+  <h3 class="text-xl font-semibold">{title}</h3>
+  <div class="grid gap-3 md:hidden">
+    {rows.map((row) => (
+      <article class="rounded-3xl border border-[var(--color-line)] bg-white p-4">
+        <p class="text-sm font-medium text-[var(--color-ink)]">{row.label}</p>
+        <p class="mt-2 text-lg font-semibold text-[var(--color-ink)]">{formatCurrency(row.amount, currency)}</p>
+        <p class="mt-1 text-sm text-[var(--color-muted)]">{row.unit}</p>
+      </article>
+    ))}
+  </div>
+  <table class="data-table hidden md:table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Typical price</th>
+        <th>Unit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <td>{row.label}</td>
+          <td>{formatCurrency(row.amount, currency)}</td>
+          <td class="text-[var(--color-muted)]">{row.unit}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>

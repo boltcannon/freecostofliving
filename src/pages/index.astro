@@ -1,11 +1,237 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CityCard from '../components/CityCard.astro';
+import FaqList from '../components/FaqList.astro';
+import MetricCard from '../components/MetricCard.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { cities, featuredComparisons, householdProfiles } from '../data/cities';
+import { estimateBudget, formatCurrency } from '../lib/costs';
+import { faqJsonLd } from '../lib/seo';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const homeFaq = [
+  {
+    question: 'How is this different from typical cost-of-living tables?',
+    answer:
+      'This MVP focuses on clearer budgeting decisions. Instead of only listing raw prices, it converts them into household-specific monthly estimates and salary guidance.',
+  },
+  {
+    question: 'Are these live prices?',
+    answer:
+      'Not yet. This version adds a transparent source-aware seed dataset with confidence labels, but many values are still estimated or illustrative rather than fully verified live market data.',
+  },
+  {
+    question: 'Who is this designed for?',
+    answer:
+      'People choosing between cities, negotiating relocation packages, and trying to understand whether a salary will actually feel workable after rent and essentials.',
+  },
+];
+
+const preview = estimateBudget({
+  citySlug: 'mumbai',
+  currency: 'INR',
+  householdType: 'single',
+  adults: 1,
+  children: 0,
+  housingPreference: 'outside',
+  lifestyleLevel: 'moderate',
+  eatingOutFrequency: 'weekly',
+  transportPreference: 'public',
+  monthlyIncome: 90000,
+});
+
+const jsonLd = [faqJsonLd(homeFaq)];
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout
+  title="Cost of Living Estimates, City Comparisons, and Salary Planning"
+  description="Explore cleaner cost-of-living estimates for major cities, compare affordability, and calculate how much salary you need before moving."
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <section class="section-gap">
+    <div class="shell grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <div class="space-y-6">
+        <p class="pill">Cleaner than crowded cost indexes</p>
+        <h1 class="max-w-4xl text-5xl font-semibold tracking-[-0.06em] sm:text-6xl">
+          Cost-of-living decisions built around real monthly trade-offs.
+        </h1>
+        <p class="max-w-2xl text-lg sm:text-xl">
+          Compare cities, estimate rent-led budgets, and understand whether your salary actually works for your household and lifestyle.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/calculators/cost-of-living" class="button-primary">Open calculator</a>
+          <a href="/compare" class="button-secondary">Compare cities</a>
+        </div>
+        <div class="grid gap-4 pt-4 sm:grid-cols-3">
+          <MetricCard label="Best for" value="Decision-making" hint="Not just raw price dumps." />
+          <MetricCard label="Personalized by" value="Household + income" hint="Student, single, couple, or family." />
+          <MetricCard label="Built to scale" value="SEO-first pages" hint="Country, city, comparison, and calculator URLs." />
+        </div>
+      </div>
+
+      <aside class="hero-glow hairline-card p-6 sm:p-8" data-home-preview>
+        <div class="space-y-6">
+          <div>
+            <p class="text-xs uppercase tracking-[0.16em] text-[var(--color-muted)]">Quick estimate preview</p>
+            <h2 class="mt-2 text-3xl font-semibold">Choose a city and see if your income holds up.</h2>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="space-y-2">
+              <span class="text-sm font-medium text-[var(--color-ink)]">City</span>
+              <select class="input-base w-full" data-preview-field="citySlug">
+                {cities.map((city) => <option value={city.slug}>{city.name}</option>)}
+              </select>
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm font-medium text-[var(--color-ink)]">Household</span>
+              <select class="input-base w-full" data-preview-field="householdType">
+                {householdProfiles.map((profile) => <option value={profile.value}>{profile.label}</option>)}
+              </select>
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm font-medium text-[var(--color-ink)]">Lifestyle</span>
+              <select class="input-base w-full" data-preview-field="lifestyleLevel">
+                <option value="budget">Budget</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="comfortable">Comfortable</option>
+              </select>
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm font-medium text-[var(--color-ink)]">Monthly income</span>
+              <input class="input-base w-full" type="number" value="90000" min="0" step="100" data-preview-field="monthlyIncome" />
+            </label>
+          </div>
+
+          <div class="rounded-3xl border border-[var(--color-line)] bg-white p-5">
+            <p class="text-sm text-[var(--color-muted)]">Estimated monthly cost</p>
+            <p class="mt-2 text-4xl font-semibold tracking-[-0.05em] text-[var(--color-ink)]" data-preview-output="monthlyCost">
+              {formatCurrency(preview.monthlyCost, 'INR')}
+            </p>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <p class="text-sm text-[var(--color-muted)]">Recommended salary</p>
+                <p class="mt-1 text-xl font-semibold text-[var(--color-ink)]" data-preview-output="recommendedSalary">
+                  {formatCurrency(preview.recommendedSalary, 'INR')}
+                </p>
+              </div>
+              <div>
+                <p class="text-sm text-[var(--color-muted)]">Affordability</p>
+                <p class="mt-1 text-xl font-semibold text-[var(--color-ink)]" data-preview-output="affordability">Comfortable</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="rounded-2xl border border-[var(--color-line)] bg-white/80 px-4 py-3 text-sm" data-preview-note>
+            Source-aware estimate using a small seed dataset. Confidence labels and methodology matter more than false precision at this stage.
+          </p>
+
+          <div class="flex flex-wrap gap-3">
+            <a class="button-primary" href="/cost-of-living/mumbai" data-preview-link>Open city page</a>
+            <a class="button-secondary" href="/calculators/salary-required">Need salary planning?</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-gap pt-0">
+    <div class="shell">
+      <SectionTitle
+        eyebrow="Popular cities"
+        title="Start with the cities people actually compare."
+        description="Each page turns raw prices into household estimates, salary targets, savings outlook, and quick comparison routes."
+      />
+      <div class="grid gap-6 lg:grid-cols-3">
+        {cities.slice(0, 5).map((city) => <CityCard city={city} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap bg-white">
+    <div class="shell grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <div class="space-y-4">
+        <p class="pill">Why this wins</p>
+        <h2 class="text-4xl font-semibold">Built to fix the biggest competitor problems.</h2>
+        <p class="text-lg">
+          The leading sites are useful, but they often force users to interpret noisy tables on their own. This version prioritizes clarity, speed, and salary-aware guidance.
+        </p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="hairline-card p-5">
+          <h3 class="text-xl font-semibold">Cleaner information architecture</h3>
+          <p class="mt-3 text-sm">Top-level summaries come first, then category tables, FAQs, and next actions instead of throwing every number at the user at once.</p>
+        </div>
+        <div class="hairline-card p-5">
+          <h3 class="text-xl font-semibold">Personalized affordability</h3>
+          <p class="mt-3 text-sm">Users can shift from city-wide averages to household-aware budgeting in one step, which is where most competitor journeys currently break.</p>
+        </div>
+        <div class="hairline-card p-5">
+          <h3 class="text-xl font-semibold">Better SEO surface area</h3>
+          <p class="mt-3 text-sm">City, comparison, calculator, and methodology pages each have dedicated metadata, schema, and internal-link pathways.</p>
+        </div>
+        <div class="hairline-card p-5">
+          <h3 class="text-xl font-semibold">Faster trust-building</h3>
+          <p class="mt-3 text-sm">Methodology, freshness labels, source placeholders, and salary framing reduce the "what do I do with this?" gap that exists on many data-heavy pages.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap">
+    <div class="shell grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <div class="hairline-card p-6 sm:p-8">
+        <SectionTitle
+          eyebrow="Popular comparisons"
+          title="Direct paths to the moves people search most."
+          description="Important comparisons only get dedicated landing pages once both cities pass the publication gates."
+        />
+        <div class="grid gap-4">
+          {featuredComparisons.length > 0 ? (
+            featuredComparisons.map((comparison) => (
+              <a href={`/compare/${comparison.slug}`} class="soft-card flex flex-col gap-3 p-5 transition hover:border-[var(--color-ink)]">
+                <div class="flex items-center justify-between gap-4">
+                  <h3 class="text-xl font-semibold">{comparison.title}</h3>
+                  <span class="pill">Comparison</span>
+                </div>
+                <p class="text-sm">{comparison.summary}</p>
+              </a>
+            ))
+          ) : (
+            <div class="soft-card p-5 text-sm text-[var(--color-muted)]">
+              Comparison landing pages are currently held out of the sitemap because the supported city pairs still need stronger data coverage.
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div class="hairline-card p-6 sm:p-8">
+        <SectionTitle
+          eyebrow="Trust"
+          title="Methodology, freshness, and source transparency from day one."
+          description="Even with mock data in this MVP, the structure is ready for live sources, update dates, source annotations, and contributor quality signals."
+        />
+        <div class="grid gap-4 sm:grid-cols-2">
+          <MetricCard label="Page freshness" value="Visible" hint="Every city page carries a last-updated stamp." />
+          <MetricCard label="Source model" value="Source-aware" hint="Government, official, editorial, and illustrative states are now separated." />
+          <MetricCard label="Content model" value="Reusable" hint="One dataset powers all city and comparison URLs." />
+          <MetricCard label="Next phase" value="More verification" hint="Add more public sources, editorial review, and broader city coverage." />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap bg-white">
+    <div class="shell">
+      <SectionTitle
+        eyebrow="FAQ"
+        title="Questions users ask before they trust a cost-of-living estimate."
+      />
+      <FaqList items={homeFaq} />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/home-preview.ts';
+</script>

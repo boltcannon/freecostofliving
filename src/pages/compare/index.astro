@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { cities, featuredComparisons, previewComparisons } from '../../data/cities';
+import { breadcrumbJsonLd } from '../../lib/seo';
+import { buildComparisonSummary, getCityBySlug } from '../../lib/costs';
+
+const cityPairs = featuredComparisons.map((comparison) => {
+  const from = getCityBySlug(comparison.from);
+  const to = getCityBySlug(comparison.to);
+  return from && to ? { comparison, from, to, insight: buildComparisonSummary(from, to) } : null;
+}).filter(
+  (item): item is {
+    comparison: (typeof featuredComparisons)[number];
+    from: NonNullable<ReturnType<typeof getCityBySlug>>;
+    to: NonNullable<ReturnType<typeof getCityBySlug>>;
+    insight: ReturnType<typeof buildComparisonSummary>;
+  } => item !== null,
+);
+
+const hasIndexableComparisons = cityPairs.length > 0;
+---
+
+<BaseLayout
+  title="Compare Cost of Living Between Cities"
+  description="Compare city affordability, salary needs, and rent pressure with cleaner summaries and decision-oriented breakdowns."
+  canonicalPath="/compare"
+  noindex={!hasIndexableComparisons}
+  jsonLd={[breadcrumbJsonLd([{ label: 'Home', href: '/' }, { label: 'Compare', href: '/compare' }])]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Compare' }]} />
+      <SectionTitle
+        eyebrow="Compare"
+        title="Find the trade-offs between one city and the next."
+        description="The strongest competitor feature is city comparison, so this MVP keeps that capability but makes the summary more readable before the tables begin."
+        level={1}
+      />
+
+      <div class="hairline-card p-6 sm:p-8">
+        <form id="compare-tool" class="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
+          <label class="space-y-2">
+            <span class="text-sm font-medium text-[var(--color-ink)]">City 1</span>
+            <select class="input-base w-full" id="compare-city-one">
+              {cities.map((city) => <option value={city.slug}>{city.name}</option>)}
+            </select>
+          </label>
+          <label class="space-y-2">
+            <span class="text-sm font-medium text-[var(--color-ink)]">City 2</span>
+            <select class="input-base w-full" id="compare-city-two">
+              {cities.map((city) => <option value={city.slug}>{city.name}</option>)}
+            </select>
+          </label>
+          <div class="flex items-end">
+            <button type="button" class="button-primary w-full" id="compare-go">Open comparison</button>
+          </div>
+        </form>
+        <p id="compare-status" class="mt-4 text-sm text-[var(--color-muted)]" aria-live="polite">
+          {hasIndexableComparisons
+            ? 'Choose two cities. Dedicated comparison landing pages are only generated for pairs that pass publication gates.'
+            : 'Choose two cities. No city pair currently passes the indexing thresholds, so this page stays as a non-indexed planning tool.'}
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6">
+        {cityPairs.map((item) => (
+          <a href={`/compare/${item.comparison.slug}`} class="hairline-card grid gap-5 p-6 transition hover:border-[var(--color-ink)] lg:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="pill">Featured comparison</span>
+              </div>
+              <h2 class="mt-4 text-3xl font-semibold">{item.comparison.title}</h2>
+              <p class="mt-3 max-w-2xl">{item.comparison.summary}</p>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <MetricCard
+                label="Cost gap"
+                value={`${item.insight.percentage.toFixed(0)}%`}
+                hint={`${item.to.name} is ${item.insight.direction}`}
+              />
+              <MetricCard label="From" value={item.from.name} />
+              <MetricCard label="To" value={item.to.name} />
+            </div>
+          </a>
+        ))}
+      </div>
+      {previewComparisons.length > 0 ? (
+        <p class="mt-6 text-sm text-[var(--color-muted)]">
+          Additional comparison pairs remain interactive-only until both cities pass the publication thresholds.
+        </p>
+      ) : null}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/compare-form.ts';
+</script>

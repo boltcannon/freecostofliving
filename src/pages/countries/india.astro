@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CityCard from '../../components/CityCard.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { cities } from '../../data/cities';
+import { breadcrumbJsonLd } from '../../lib/seo';
+
+const indianCities = cities.filter((city) => city.country === 'India');
+---
+
+<BaseLayout
+  title="India Cost of Living by City"
+  description="Explore India cost-of-living estimates across Mumbai, Bengaluru, Delhi, and other growing city hubs with salary-aware budgeting."
+  canonicalPath="/countries/india"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { label: 'Home', href: '/' },
+      { label: 'Countries', href: '/countries' },
+      { label: 'India', href: '/countries/india' },
+    ]),
+  ]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Countries', href: '/countries' }, { label: 'India' }]} />
+      <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="space-y-5">
+          <p class="pill">Country hub</p>
+          <h1 class="text-5xl font-semibold sm:text-6xl">Cost of living in India, city by city.</h1>
+          <p class="max-w-3xl text-lg">
+            India has some of the widest urban affordability swings among major search markets. This page organizes city pages around housing pressure, salary expectations, and household planning.
+          </p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <MetricCard label="City pages" value={String(indianCities.length)} hint="MVP pages in this launch." />
+          <MetricCard label="Comparison baseline" value="INR" hint="The calculator can convert to GBP and USD." />
+          <MetricCard label="Most expensive in MVP" value="Mumbai" />
+          <MetricCard label="Best salary upside" value="Bengaluru" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-gap pt-0">
+    <div class="shell">
+      <SectionTitle
+        eyebrow="Indian cities"
+        title="Explore the major Indian metros in this first release."
+      />
+      <div class="grid gap-6 lg:grid-cols-3">
+        {indianCities.map((city) => <CityCard city={city} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

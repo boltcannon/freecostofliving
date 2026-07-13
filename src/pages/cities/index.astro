@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CityCard from '../../components/CityCard.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { cities } from '../../data/cities';
+import { breadcrumbJsonLd } from '../../lib/seo';
+---
+
+<BaseLayout
+  title="City Cost of Living Directory"
+  description="Browse individual city cost-of-living pages for Mumbai, Bengaluru, Delhi, London, and New York."
+  canonicalPath="/cities"
+  jsonLd={[breadcrumbJsonLd([{ label: 'Home', href: '/' }, { label: 'Cities', href: '/cities' }])]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Cities' }]} />
+      <SectionTitle
+        eyebrow="Cities"
+        title="Indexable city pages with better summaries than raw price databases."
+        description="Each city page shows whether it is fully indexable or still a limited preview, alongside the household estimates, salary guidance, and category-level breakdowns."
+        level={1}
+      />
+      <div class="grid gap-6 lg:grid-cols-3">
+        {cities.map((city) => <CityCard city={city} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

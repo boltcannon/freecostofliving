@@ -1,0 +1,15 @@
+Source: U.S. Census Bureau QuickFacts: New York city, New York
+URL: https://www.census.gov/quickfacts/fact/table/newyorkcitynewyork/PST045225
+Captured from inspected official page on 2026-07-13 because direct scripted fetch returned HTTP 403 in this environment.
+
+Population estimates, July 1, 2025, (V2025)
+8,584,629
+
+Median gross rent, 2020-2024
+$1,821
+
+Households with a broadband Internet subscription, percent, 2020-2024
+90.5%
+
+Median households income (in 2024 dollars), 2020-2024
+$80,483

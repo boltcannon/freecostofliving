@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumbJsonLd } from '../lib/seo';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="Read the privacy policy for Cost of Living."
+  canonicalPath="/privacy"
+  jsonLd={[breadcrumbJsonLd([{ label: 'Home', href: '/' }, { label: 'Privacy', href: '/privacy' }])]}
+>
+  <section class="section-gap">
+    <div class="shell max-w-4xl">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Privacy' }]} />
+      <h1 class="text-5xl font-semibold sm:text-6xl">Privacy Policy</h1>
+      <p class="mt-6 text-base">
+        This MVP does not include accounts, user submissions, or server-side personalization. Future versions may store preference selections such as currency or calculator settings to improve the experience. When that changes, this policy should be updated with clear retention and usage details.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

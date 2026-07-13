@@ -1,0 +1,59 @@
+---
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { absoluteUrl, organizationJsonLd, websiteJsonLd } from '../lib/seo';
+import '../styles/global.css';
+
+const {
+  title,
+  description,
+  canonicalPath = '/',
+  ogType = 'website',
+  noindex = false,
+  jsonLd = [],
+} = Astro.props as {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: string;
+  noindex?: boolean;
+  jsonLd?: object[];
+};
+
+const fullTitle = `${title} | Cost of Living`;
+const canonical = absoluteUrl(canonicalPath);
+const allJsonLd = canonicalPath === '/' ? [websiteJsonLd, organizationJsonLd, ...jsonLd] : [organizationJsonLd, ...jsonLd];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Cost of Living" />
+    <meta property="og:image" content={absoluteUrl('/favicon.svg')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteUrl('/favicon.svg')} />
+    {allJsonLd.map((item) => <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />)}
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <SiteHeader />
+    <main id="main-content">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BudgetCalculator from '../../components/BudgetCalculator.astro';
+import { breadcrumbJsonLd } from '../../lib/seo';
+---
+
+<BaseLayout
+  title="Cost of Living Calculator"
+  description="Use the interactive cost-of-living calculator to estimate monthly and annual expenses, salary targets, savings, and affordability status."
+  canonicalPath="/calculators/cost-of-living"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { label: 'Home', href: '/' },
+      { label: 'Calculators', href: '/calculators/cost-of-living' },
+      { label: 'Cost of Living Calculator', href: '/calculators/cost-of-living' },
+    ]),
+  ]}
+>
+  <section class="section-gap">
+    <div class="shell">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Calculators' }, { label: 'Cost of Living' }]} />
+      <BudgetCalculator
+        mode="cost"
+        title="Interactive cost-of-living calculator"
+        description="Adjust city, currency, household, rent style, lifestyle, transport, and income to estimate what a move might really cost."
+        headingLevel={1}
+      />
+    </div>
+  </section>
+</BaseLayout>
